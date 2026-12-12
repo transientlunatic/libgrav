@@ -246,9 +246,12 @@ pub fn chi_eff(m1: Mass, m2: Mass, a1: f64, a2: f64, tilt1: f64, tilt2: f64) -> 
 // ── Effective precession spin ────────────────────────────────────────────────
 
 /// Effective precession spin parameter
-/// $\chi_p = \max\!\bigl(a_1 \sin\theta_1,\; \tfrac{3+4q}{4(1+q)} q \, a_2 \sin\theta_2\bigr)$
+/// $\chi_p = \max\!\bigl(a_1 \sin\theta_1,\; \tfrac{4q+3}{4+3q} q \, a_2 \sin\theta_2\bigr)$
 ///
-/// as defined in [Hannam et al. (2014)](https://doi.org/10.1103/PhysRevLett.113.151101).
+/// as defined in [Hannam et al. (2014)](https://doi.org/10.1103/PhysRevLett.113.151101),
+/// where the secondary weight is $B_2 m_2^2 / (B_1 m_1^2)$ with
+/// $B_1 = 2 + 3q/2$ and $B_2 = 2 + 3/(2q)$.  At $q = 1$ the weight is 1, so
+/// $\chi_p$ is symmetric under exchange of the two (then identical) bodies.
 /// $\chi_p \in [0, 1]$.
 ///
 /// # Arguments
@@ -282,7 +285,7 @@ pub fn chi_p(m1: Mass, m2: Mass, a1: f64, a2: f64, tilt1: f64, tilt2: f64) -> f6
     );
     let q = mass_ratio(m1, m2); // m2/m1 <= 1
     let term1 = a1 * tilt1.sin();
-    let term2 = (3.0 + 4.0 * q) / (4.0 * (1.0 + q)) * q * a2 * tilt2.sin();
+    let term2 = (4.0 * q + 3.0) / (4.0 + 3.0 * q) * q * a2 * tilt2.sin();
     term1.max(term2)
 }
 
@@ -349,7 +352,7 @@ pub fn spin_components(
 
 // ── Orbital angular momentum ─────────────────────────────────────────────────
 
-/// Gravitational constant in SI units (CODATA 2014, consistent with LALSuite).
+/// Gravitational constant in SI units (CODATA 2018, consistent with LALSuite).
 const G_SI: f64 = 6.674_30e-11; // m³ kg⁻¹ s⁻²
 
 /// Newtonian orbital angular momentum magnitude at a reference frequency.
@@ -697,6 +700,20 @@ mod tests {
     }
 
     #[test]
+    fn chi_p_in_plane_secondary_equal_mass() {
+        // At q = 1 the secondary weight (4q+3)/(4+3q) q is exactly 1.
+        let x = chi_p(
+            solar(30.0),
+            solar(30.0),
+            0.0,
+            0.7,
+            0.0,
+            std::f64::consts::FRAC_PI_2,
+        );
+        assert!((x - 0.7).abs() < 1e-14, "chi_p={x}");
+    }
+
+    #[test]
     fn chi_p_aligned_spins_is_zero() {
         let x = chi_p(solar(30.0), solar(30.0), 1.0, 1.0, 0.0, 0.0);
         assert!(x.abs() < 1e-10);
@@ -849,6 +866,22 @@ mod tests {
         let l_ab = orbital_angular_momentum(solar(30.0), solar(20.0), 20.0);
         let l_ba = orbital_angular_momentum(solar(20.0), solar(30.0), 20.0);
         assert!((l_ab / l_ba - 1.0).abs() < 1e-12);
+    }
+
+    // ── physical constants ───────────────────────────────────────────────────
+
+    /// IAU 2015 nominal solar mass parameter G M_sun (m³ s⁻²), exact by definition.
+    const IAU_GM_SUN: f64 = 1.327_124_4e20;
+    const C_SI: f64 = 299_792_458.0;
+
+    #[test]
+    fn constants_mutually_consistent() {
+        // M_sun must be the IAU nominal GM_sun divided by the same G used
+        // elsewhere, so that G M_sun is unit-system independent.
+        assert!((G_SI * LAL_MSUN_SI / IAU_GM_SUN - 1.0).abs() < 1e-15);
+        // T_sun = G M_sun / c³ must agree with M_sun and G.
+        let t_sun = G_SI * LAL_MSUN_SI / C_SI.powi(3);
+        assert!((t_sun / LAL_MTSUN_SI - 1.0).abs() < 1e-15, "t_sun={t_sun}");
     }
 
     // ── transform_precessing_spins ───────────────────────────────────────────

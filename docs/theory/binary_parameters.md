@@ -52,8 +52,10 @@ from the inspiral phase of a gravitational-wave signal.
 
 $$\chi_p = \max\!\left(
     a_1 \sin\theta_1,\;
-    \frac{3 + 4q}{4(1 + q)}\, q\, a_2 \sin\theta_2
+    \frac{4q + 3}{4 + 3q}\, q\, a_2 \sin\theta_2
 \right) \in [0, 1]$$
 
-as defined in {cite}`Hannam2014`.  $\chi_p$ characterises the degree of
+as defined in {cite}`Hannam2014`.  The secondary weight is
+$B_2 m_2^2 / (B_1 m_1^2)$ with $B_1 = 2 + 3q/2$ and $B_2 = 2 + 3/(2q)$, which
+equals 1 at $q = 1$.  $\chi_p$ characterises the degree of
 orbital-plane precession driven by in-plane spin components.

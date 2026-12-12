@@ -20,6 +20,22 @@ fn array_to_masses(arr: &PyReadonlyArray1<f64>) -> Vec<Mass> {
         .collect()
 }
 
+/// Raise `ValueError` unless every input array has the same length.
+///
+/// Without this, functions that `zip` their inputs silently truncate to the
+/// shortest array, and functions that index by the first array's length
+/// panic on a shorter one.
+fn check_lengths(arrays: &[(&str, usize)]) -> PyResult<()> {
+    if let Some(&(first_name, n)) = arrays.first() {
+        if let Some(&(name, len)) = arrays.iter().find(|(_, len)| *len != n) {
+            return Err(pyo3::exceptions::PyValueError::new_err(format!(
+                "input arrays must have the same length: `{first_name}` has {n}, `{name}` has {len}"
+            )));
+        }
+    }
+    Ok(())
+}
+
 // ── binary module ─────────────────────────────────────────────────────────────
 
 /// Total mass $M = m_1 + m_2$ (kg).
@@ -29,6 +45,7 @@ fn total_mass<'py>(
     m1: PyReadonlyArray1<'py, f64>,
     m2: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?)])?;
     let masses1 = array_to_masses(&m1);
     let masses2 = array_to_masses(&m2);
     let result: Vec<f64> = masses1
@@ -46,6 +63,7 @@ fn mass_ratio<'py>(
     m1: PyReadonlyArray1<'py, f64>,
     m2: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?)])?;
     let masses1 = array_to_masses(&m1);
     let masses2 = array_to_masses(&m2);
     let result: Vec<f64> = masses1
@@ -63,6 +81,7 @@ fn symmetric_mass_ratio<'py>(
     m1: PyReadonlyArray1<'py, f64>,
     m2: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?)])?;
     let masses1 = array_to_masses(&m1);
     let masses2 = array_to_masses(&m2);
     let result: Vec<f64> = masses1
@@ -80,6 +99,7 @@ fn chirp_mass<'py>(
     m1: PyReadonlyArray1<'py, f64>,
     m2: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?)])?;
     let masses1 = array_to_masses(&m1);
     let masses2 = array_to_masses(&m2);
     let result: Vec<f64> = masses1
@@ -100,6 +120,7 @@ fn masses_from_chirp_mass_q<'py>(
     mc: PyReadonlyArray1<'py, f64>,
     q: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<(Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>)> {
+    check_lengths(&[("mc", mc.len()?), ("q", q.len()?)])?;
     let mc_masses = array_to_masses(&mc);
     let q_arr = q.as_array();
     let (m1s, m2s): (Vec<f64>, Vec<f64>) = mc_masses
@@ -124,6 +145,7 @@ fn masses_from_chirp_mass_eta<'py>(
     mc: PyReadonlyArray1<'py, f64>,
     eta: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<(Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>)> {
+    check_lengths(&[("mc", mc.len()?), ("eta", eta.len()?)])?;
     let mc_masses = array_to_masses(&mc);
     let eta_arr = eta.as_array();
     let (m1s, m2s): (Vec<f64>, Vec<f64>) = mc_masses
@@ -149,6 +171,7 @@ fn chi_eff<'py>(
     tilt1: PyReadonlyArray1<'py, f64>,
     tilt2: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?), ("a1", a1.len()?), ("a2", a2.len()?), ("tilt1", tilt1.len()?), ("tilt2", tilt2.len()?)])?;
     let n = m1.len()?;
     let m1 = array_to_masses(&m1);
     let m2 = array_to_masses(&m2);
@@ -174,6 +197,7 @@ fn chi_p<'py>(
     tilt1: PyReadonlyArray1<'py, f64>,
     tilt2: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?), ("a1", a1.len()?), ("a2", a2.len()?), ("tilt1", tilt1.len()?), ("tilt2", tilt2.len()?)])?;
     let n = m1.len()?;
     let m1 = array_to_masses(&m1);
     let m2 = array_to_masses(&m2);
@@ -209,6 +233,7 @@ fn spin_components<'py>(
     Bound<'py, PyArray1<f64>>,
     Bound<'py, PyArray1<f64>>,
 )> {
+    check_lengths(&[("a1", a1.len()?), ("a2", a2.len()?), ("tilt1", tilt1.len()?), ("tilt2", tilt2.len()?), ("phi12", phi12.len()?)])?;
     let n = a1.len()?;
     let a1 = a1.as_array();
     let a2 = a2.as_array();
@@ -249,6 +274,7 @@ fn orbital_angular_momentum<'py>(
     m2: PyReadonlyArray1<'py, f64>,
     f_ref: PyReadonlyArray1<'py, f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    check_lengths(&[("m1", m1.len()?), ("m2", m2.len()?), ("f_ref", f_ref.len()?)])?;
     let masses1 = array_to_masses(&m1);
     let masses2 = array_to_masses(&m2);
     let f_arr = f_ref.as_array();
@@ -291,6 +317,7 @@ fn transform_precessing_spins<'py>(
     Bound<'py, PyArray1<f64>>,
     Bound<'py, PyArray1<f64>>,
 )> {
+    check_lengths(&[("theta_jn", theta_jn.len()?), ("phi_jl", phi_jl.len()?), ("tilt1", tilt1.len()?), ("tilt2", tilt2.len()?), ("phi12", phi12.len()?), ("a1", a1.len()?), ("a2", a2.len()?), ("m1", m1.len()?), ("m2", m2.len()?), ("f_ref", f_ref.len()?), ("phase", phase.len()?)])?;
     let n = theta_jn.len()?;
     let theta_jn = theta_jn.as_array();
     let phi_jl = phi_jl.as_array();

@@ -195,9 +195,9 @@ def _chi_p_bwd(res, g):
     m1, m2, a1, a2, tilt1, tilt2 = res
     # χ_p = max(term1, term2) where
     # term1 = a1 * sin(t1)
-    # term2 = (3+4q)/(4(1+q)) * q * a2 * sin(t2),  q = m2/m1
+    # term2 = (4q+3)/(4+3q) * q * a2 * sin(t2),  q = m2/m1  (Hannam et al. 2014)
     q = m2 / m1
-    coeff = (3.0 + 4.0 * q) / (4.0 * (1.0 + q))
+    coeff = (4.0 * q + 3.0) / (4.0 + 3.0 * q)
     term1 = a1 * jnp.sin(tilt1)
     term2 = coeff * q * a2 * jnp.sin(tilt2)
     sel = term1 >= term2  # where term1 wins
@@ -205,8 +205,8 @@ def _chi_p_bwd(res, g):
     # (subgradient at tie; JAX convention: left branch wins)
     dt1_da1 = jnp.sin(tilt1)
     dt1_dt1 = a1 * jnp.cos(tilt1)
-    # d(coeff*q)/dm1 and dm1 for term2 is complex; use JAX to compute
-    dcoeff_dq = (4.0 * (1.0 + q) * 4.0 - (3.0 + 4.0 * q) * 4.0) / (4.0 * (1.0 + q)) ** 2
+    # d/dq [(4q+3)/(4+3q)] = (4(4+3q) - 3(4q+3)) / (4+3q)^2 = 7 / (4+3q)^2
+    dcoeff_dq = 7.0 / (4.0 + 3.0 * q) ** 2
     d_term2_dq = (dcoeff_dq * q + coeff) * a2 * jnp.sin(tilt2)
     dq_dm1 = -m2 / (m1 ** 2)
     dq_dm2 = 1.0 / m1
@@ -258,7 +258,7 @@ def _mc_q_bwd(res, g):
     dM_dq = mc * (-3.0 / 5.0) * eta ** (-8.0 / 5.0) * (1.0 - q) / (1.0 + q) ** 3
     dm1_dmc = dM_dmc / (1.0 + q)
     dm1_dq = dM_dq / (1.0 + q) - M / (1.0 + q) ** 2
-    dm2_dmc = dm1_dmc * q + M / (1.0 + q)  # chain rule: m2 = q * m1
+    dm2_dmc = dm1_dmc * q  # m2 = q * m1 and q does not depend on Mc
     dm2_dq = dm1_dq * q + M / (1.0 + q)   # dm2/dq = dm1/dq * q + m1
     g_mc = gm1 * dm1_dmc + gm2 * dm2_dmc
     g_q = gm1 * dm1_dq + gm2 * dm2_dq

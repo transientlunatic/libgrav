@@ -157,13 +157,8 @@ fn equal_mass_limit_mass_parameters() {
 
 /// At q = 1 the two black holes are physically indistinguishable, so χ_p
 /// must not depend on which one carries the in-plane spin.  With the
-/// Hannam et al. (2014) weight B1/B2 = q(4q+3)/(4+3q) this gives χ_p = a.
-///
-/// KNOWN BUG: the implementation uses q(3+4q)/(4(1+q)), which is 7/8 at
-/// q = 1, so this test fails with χ_p = 0.875 instead of 1.  Remove the
-/// `#[ignore]` once the coefficient is corrected.
+/// Hannam et al. (2014) weight B2 m2²/(B1 m1²) = q(4q+3)/(4+3q) this gives χ_p = a.
 #[test]
-#[ignore = "known chi_p bug: secondary-spin weight should be q(4q+3)/(4+3q)"]
 fn chi_p_equal_mass_label_exchange() {
     let m = sol(30.0);
     for a in [0.1, 0.5, 0.99] {
@@ -178,9 +173,7 @@ fn chi_p_equal_mass_label_exchange() {
 
 /// Reference weights from Hannam et al. (2014), eq. (3): B1 = 2 + 3q/2,
 /// B2 = 2 + 3/(2q), and χ_p = max(a1 sinθ1, (B2 m2²)/(B1 m1²) a2 sinθ2).
-/// Fails with the same known bug as above.
 #[test]
-#[ignore = "known chi_p bug: secondary-spin weight should be q(4q+3)/(4+3q)"]
 fn chi_p_matches_hannam_definition() {
     for (m1, m2) in [(30.0, 30.0), (30.0, 20.0), (40.0, 10.0), (100.0, 1.0)] {
         let q = m2 / m1;

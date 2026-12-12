@@ -38,9 +38,9 @@ def _to_si(value, expected_physical_type: str) -> np.ndarray:
         or a ``pint.Quantity``.  Plain numerics are returned as-is (assumed to
         already be in SI).
     expected_physical_type:
-        One of ``"mass"``, ``"angle"``, or ``"dimensionless"``.  Used only to
-        produce informative error messages; the caller is responsible for
-        verifying correctness.
+        One of ``"mass"``, ``"angle"``, ``"dimensionless"`` or ``"frequency"``.
+        Quantities are converted to the matching SI unit, and the units
+        library raises if the dimensions do not match.
 
     Returns
     -------
@@ -51,7 +51,9 @@ def _to_si(value, expected_physical_type: str) -> np.ndarray:
 
     if hasattr(value, "to"):
         # astropy: .to(unit).value  |  pint: .to(unit).magnitude
-        converted = value.to(si_unit) if si_unit else value
+        # Always convert, including to "" (dimensionless): this rescales
+        # e.g. percent, and raises if the quantity is not dimensionless.
+        converted = value.to(si_unit)
         raw = getattr(converted, "value", _MISSING)
         if raw is _MISSING:
             raw = getattr(converted, "magnitude", _MISSING)
