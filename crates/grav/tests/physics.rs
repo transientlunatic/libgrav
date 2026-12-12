@@ -48,6 +48,11 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
 // the overall λ² from μ M (i.e. L / (μ M) depends only on G M f / c³).
 
 proptest! {
+    /// Numerical counterpart of the Lean homogeneity theorems in `lean/`:
+    /// `Libgrav.chirpMass_smul`, `Libgrav.symmetricMassRatio_smul`,
+    /// `Libgrav.massRatio_smul` and `Libgrav.massesFromChirpMassQ_smul`.
+    /// Lean proves them for the real-valued spec; this checks that the f64
+    /// implementation obeys the same law.
     #[test]
     fn prop_mass_scaling_homogeneity(
         m1 in 1.0_f64..200.0,
