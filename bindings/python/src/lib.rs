@@ -375,6 +375,13 @@ fn transform_precessing_spins<'py>(
 
 #[pymodule]
 fn _libgrav(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    // Physical constants, from the single Rust source `grav::constants`.
+    m.add("C", grav::constants::C)?;
+    m.add("G", grav::constants::G)?;
+    m.add("GM_SUN", grav::constants::GM_SUN)?;
+    m.add("MSUN", grav::constants::MSUN)?;
+    m.add("MTSUN", grav::constants::MTSUN)?;
+    m.add("MSUN_LEGACY", grav::constants::MSUN_LEGACY)?;
     m.add_function(wrap_pyfunction!(total_mass, m)?)?;
     m.add_function(wrap_pyfunction!(mass_ratio, m)?)?;
     m.add_function(wrap_pyfunction!(symmetric_mass_ratio, m)?)?;

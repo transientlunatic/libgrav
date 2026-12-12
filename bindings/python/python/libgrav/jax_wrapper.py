@@ -395,11 +395,11 @@ orbital_angular_momentum.defvjp(_oam_fwd, _oam_bwd)
 
 # ── transform_precessing_spins ──────────────────────────────────────────────
 
-# Solar mass/time constants matching LALSuite's LAL_MSUN_SI / LAL_MTSUN_SI —
-# see grav::binary::transform_precessing_spins in the Rust core, which
-# this mirrors op-for-op.
-_LAL_MSUN_SI = 1.988_409_870_698_050_731_911_960_804_878_414_216e30
-_LAL_MTSUN_SI = 4.925_490_947_641_266_978_197_229_498_498_379_006e-6
+# Solar mass/time constants from the Rust core (identical to LALSuite's
+# LAL_MSUN_SI / LAL_MTSUN_SI) -- see grav::binary::transform_precessing_spins,
+# which this mirrors op-for-op.
+_LAL_MSUN_SI = _libgrav.MSUN
+_LAL_MTSUN_SI = _libgrav.MTSUN
 
 
 def _rotate_z(angle, x, y):

@@ -20,8 +20,11 @@
 extern "C" {
 #endif
 
-/** Solar mass in kilograms. */
-#define GRAV_MSUN 1.988416e30
+/** Solar mass in kilograms: IAU 2015 nominal GM_sun / CODATA G (= LAL_MSUN_SI). */
+#define GRAV_MSUN 1.9884098706980507e30
+
+/** Solar mass used by libgrav before v0.2 (kg).  Only for reproducing old results. */
+#define GRAV_MSUN_LEGACY 1.988416e30
 
 /**
  * Total mass M = m1 + m2 (kg).

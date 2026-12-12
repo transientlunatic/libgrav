@@ -68,7 +68,7 @@ belongs to a different physical domain).
 /// use uom::si::mass::kilogram;
 /// use grav::binary::my_new_function;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let result = my_new_function(m1, m2);
@@ -82,8 +82,10 @@ pub fn my_new_function(m1: Mass, m2: Mass) -> f64 {
 **Rules:**
 - Masses in and out must use `uom::si::f64::Mass` (not raw `f64`).
   Dimensionless outputs (ratios, spin parameters) are plain `f64`.
-- Use `const MSUN: f64 = 1.988_416e30` (IAU 2015). Do not introduce
-  `solar_mass` — it does not exist in `uom` v0.36.
+- Take physical constants from `grav::constants` (`MSUN`, `G`, `C`, `MTSUN`,
+  `GM_SUN`); never define a local copy.  Do not introduce `solar_mass` — it
+  does not exist in `uom` v0.36.  If a binding needs a literal copy, add it
+  to `scripts/check_constants.py` so CI keeps it in sync.
 - If `m1 >= m2` is a precondition, add a `debug_assert!` with a clear message.
 - Export from `crates/grav/src/lib.rs` if it is a new module; `binary.rs`
   exports are already public via `pub mod binary`.

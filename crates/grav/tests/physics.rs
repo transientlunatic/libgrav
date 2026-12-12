@@ -17,11 +17,8 @@ use proptest::prelude::*;
 use uom::si::f64::Mass;
 use uom::si::mass::kilogram;
 
-const MSUN_KG: f64 = 1.988_416e30;
-/// Speed of light (exact, SI).
-const C_SI: f64 = 299_792_458.0;
-/// Newtonian constant (CODATA 2018, as used by LALSuite).
-const G_SI: f64 = 6.674_30e-11;
+use grav::constants::MSUN as MSUN_KG;
+use grav::constants::{C as C_SI, G as G_SI};
 
 fn sol(m: f64) -> Mass {
     Mass::new::<kilogram>(m * MSUN_KG)

@@ -6,13 +6,15 @@ use grav::binary::{
 use uom::si::f64::Mass;
 use uom::si::mass::kilogram;
 
-const MSUN: f64 = 1.988_416e30;
+use grav::constants::{MSUN, MSUN_LEGACY};
 
 /// Gravitational-wave binary parameter calculator.
 ///
 /// Masses are in solar masses (M☉) unless --si is given, in which case they
-/// are in kilograms.  Spin magnitudes are dimensionless (0–1).  Tilt angles
-/// are in radians.
+/// are in kilograms.  One M☉ is the IAU 2015 nominal GM☉ divided by the
+/// CODATA G (1.98840987e30 kg, identical to LALSuite and astropy);
+/// --legacy-msun uses libgrav's pre-0.2 value, 1.988416e30 kg.
+/// Spin magnitudes are dimensionless (0–1).  Tilt angles are in radians.
 ///
 /// Output is a single number on stdout, suitable for shell pipelines.
 /// Use --verbose to include a label and units.
@@ -22,6 +24,11 @@ struct Cli {
     /// Accept and emit mass values in kilograms instead of solar masses
     #[arg(long, global = true, action = ArgAction::SetTrue)]
     si: bool,
+
+    /// Use libgrav's pre-0.2 solar mass (1.988416e30 kg) instead of the
+    /// IAU 2015 nominal value, to reproduce earlier results
+    #[arg(long, global = true, action = ArgAction::SetTrue, conflicts_with = "si")]
+    legacy_msun: bool,
 
     /// Print a label and units alongside the result
     #[arg(long, global = true, short = 'v', action = ArgAction::SetTrue)]
@@ -128,24 +135,21 @@ enum Command {
     },
 }
 
-fn to_kg(val: f64, si: bool) -> f64 {
-    if si {
-        val
-    } else {
-        val * MSUN
+/// Kilograms per input/output mass unit.
+fn mass_unit_kg(si: bool, legacy_msun: bool) -> f64 {
+    match (si, legacy_msun) {
+        (true, _) => 1.0,
+        (false, true) => MSUN_LEGACY,
+        (false, false) => MSUN,
     }
 }
 
-fn from_kg(val: f64, si: bool) -> f64 {
-    if si {
-        val
-    } else {
-        val / MSUN
-    }
+fn from_kg(val: f64, unit_kg: f64) -> f64 {
+    val / unit_kg
 }
 
-fn mass(val: f64, si: bool) -> Mass {
-    Mass::new::<kilogram>(to_kg(val, si))
+fn mass(val: f64, unit_kg: f64) -> Mass {
+    Mass::new::<kilogram>(val * unit_kg)
 }
 
 /// Print a single scalar result.
@@ -180,31 +184,32 @@ fn print_pair(m1: f64, m2: f64, unit: &str, verbose: bool) {
 fn main() {
     let cli = Cli::parse();
     let si = cli.si;
+    let unit = mass_unit_kg(si, cli.legacy_msun);
     let verbose = cli.verbose;
     let mass_unit = if si { "kg" } else { "Msun" };
 
     match cli.command {
         Command::TotalMass { m1, m2 } => {
-            let r = total_mass(mass(m1, si), mass(m2, si));
+            let r = total_mass(mass(m1, unit), mass(m2, unit));
             print_scalar(
-                from_kg(r.get::<kilogram>(), si),
+                from_kg(r.get::<kilogram>(), unit),
                 "total_mass",
                 mass_unit,
                 verbose,
             );
         }
         Command::MassRatio { m1, m2 } => {
-            let r = mass_ratio(mass(m1, si), mass(m2, si));
+            let r = mass_ratio(mass(m1, unit), mass(m2, unit));
             print_scalar(r, "mass_ratio", "", verbose);
         }
         Command::SymMassRatio { m1, m2 } => {
-            let r = symmetric_mass_ratio(mass(m1, si), mass(m2, si));
+            let r = symmetric_mass_ratio(mass(m1, unit), mass(m2, unit));
             print_scalar(r, "eta", "", verbose);
         }
         Command::ChirpMass { m1, m2 } => {
-            let r = chirp_mass(mass(m1, si), mass(m2, si));
+            let r = chirp_mass(mass(m1, unit), mass(m2, unit));
             print_scalar(
-                from_kg(r.get::<kilogram>(), si),
+                from_kg(r.get::<kilogram>(), unit),
                 "chirp_mass",
                 mass_unit,
                 verbose,
@@ -218,7 +223,7 @@ fn main() {
             tilt1,
             tilt2,
         } => {
-            let r = chi_eff(mass(m1, si), mass(m2, si), a1, a2, tilt1, tilt2);
+            let r = chi_eff(mass(m1, unit), mass(m2, unit), a1, a2, tilt1, tilt2);
             print_scalar(r, "chi_eff", "", verbose);
         }
         Command::ChiP {
@@ -229,7 +234,7 @@ fn main() {
             tilt1,
             tilt2,
         } => {
-            let r = chi_p(mass(m1, si), mass(m2, si), a1, a2, tilt1, tilt2);
+            let r = chi_p(mass(m1, unit), mass(m2, unit), a1, a2, tilt1, tilt2);
             print_scalar(r, "chi_p", "", verbose);
         }
         Command::MassesFromMcQ { mc, q } => {
@@ -237,10 +242,10 @@ fn main() {
                 eprintln!("error: q must be in (0, 1], got {q}");
                 std::process::exit(1);
             }
-            let (r1, r2) = masses_from_chirp_mass_q(mass(mc, si), q);
+            let (r1, r2) = masses_from_chirp_mass_q(mass(mc, unit), q);
             print_pair(
-                from_kg(r1.get::<kilogram>(), si),
-                from_kg(r2.get::<kilogram>(), si),
+                from_kg(r1.get::<kilogram>(), unit),
+                from_kg(r2.get::<kilogram>(), unit),
                 mass_unit,
                 verbose,
             );
@@ -250,10 +255,10 @@ fn main() {
                 eprintln!("error: eta must be in (0, 0.25], got {eta}");
                 std::process::exit(1);
             }
-            let (r1, r2) = masses_from_chirp_mass_eta(mass(mc, si), eta);
+            let (r1, r2) = masses_from_chirp_mass_eta(mass(mc, unit), eta);
             print_pair(
-                from_kg(r1.get::<kilogram>(), si),
-                from_kg(r2.get::<kilogram>(), si),
+                from_kg(r1.get::<kilogram>(), unit),
+                from_kg(r2.get::<kilogram>(), unit),
                 mass_unit,
                 verbose,
             );

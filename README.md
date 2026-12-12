@@ -49,7 +49,7 @@ import numpy as np
 import libgrav
 import libgrav.binary   # domain-organised submodule
 
-MSUN = 1.988_416e30  # kg
+MSUN = libgrav.MSUN  # kg (IAU 2015 nominal GM☉ / CODATA G, = LAL_MSUN_SI)
 
 m1 = np.array([30.0]) * MSUN
 m2 = np.array([30.0]) * MSUN
@@ -114,7 +114,7 @@ use grav::binary;
 use uom::si::f64::Mass;
 use uom::si::mass::kilogram;
 
-let m = Mass::new::<kilogram>(30.0 * grav::binary::MSUN);
+let m = Mass::new::<kilogram>(30.0 * grav::constants::MSUN);
 let mc = binary::chirp_mass(m, m);
 ```
 

@@ -67,6 +67,7 @@ R CMD INSTALL bindings/r                      # compiles the vendored Rust in sr
 cd bindings/r && Rscript tests/testthat.R
 python3 scripts/vendor_r.py                   # re-vendor after changing crates/grav or bindings/julia
 python3 scripts/vendor_r.py --check           # CI check that src/rust is in sync
+python3 scripts/check_constants.py            # CI check that binding constants match Rust
 # Optional: link a prebuilt shared lib instead of building Rust
 cargo build --release -p grav-capi && GRAV_LIB=$(pwd)/target/release R CMD INSTALL bindings/r
 ```
@@ -92,7 +93,11 @@ sphinx-build -n -b html docs/ docs/_build/html
   through `maturin`.  Never add it to `[workspace.members]`.  Use `-p grav`
   not `--workspace` in Rust CI commands.
 - **`uom` v0.36 has no `solar_mass` unit** — use `kilogram` +
-  `pub const MSUN: f64 = 1.988_416e30`.
+  `grav::constants::MSUN` (IAU 2015 nominal GM☉ / CODATA 2018 G, bit-for-bit
+  `LAL_MSUN_SI`).  `crates/grav/src/constants.rs` is the single source of
+  truth; literal copies in bindings are checked by
+  `python3 scripts/check_constants.py`.  `MSUN_LEGACY` (1.988416e30, the
+  pre-0.2 value) exists only to reproduce old results (CLI: `--legacy-msun`).
 - **`chi_p` convention**: `m1 >= m2` is required.  Enforced with
   `debug_assert!` in release builds and `prop_assume!` in property tests.
 - **`opt-level = "z"` only applies to `grav-wasm`** via

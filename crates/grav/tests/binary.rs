@@ -3,7 +3,7 @@ use grav::binary::{chi_eff, chi_p, chirp_mass, mass_ratio, symmetric_mass_ratio,
 use uom::si::f64::Mass;
 use uom::si::mass::kilogram;
 
-const MSUN_KG: f64 = 1.988_416e30;
+use grav::constants::MSUN as MSUN_KG;
 
 fn sol(m: f64) -> Mass {
     Mass::new::<kilogram>(m * MSUN_KG)

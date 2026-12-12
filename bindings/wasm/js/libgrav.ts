@@ -4,7 +4,7 @@
  * The raw WASM module (`grav-wasm`) exposes vectorised functions that accept
  * `Float64Array`.  This wrapper adds:
  *
- *   - `MSUN` – solar mass constant (kg)
+ *   - `MSUN` – solar mass constant (kg); `MSUN_LEGACY` – pre-0.2 value
  *   - Scalar convenience functions (`_scalar` suffix) for interactive use
  *   - Re-exports of the vectorised forms for NumPy-style workflows
  *
@@ -32,8 +32,11 @@ import {
 
 // ── constants ─────────────────────────────────────────────────────────────────
 
-/** Solar mass in kilograms. */
-export const MSUN: number = 1.988_416e30;
+/** Solar mass in kilograms: IAU 2015 nominal GM☉ / CODATA G (= LAL_MSUN_SI). */
+export const MSUN: number = 1.9884098706980507e30;
+
+/** Solar mass used by libgrav before v0.2 (kg).  Only for reproducing old results. */
+export const MSUN_LEGACY: number = 1.988416e30;
 
 // ── vectorised re-exports ─────────────────────────────────────────────────────
 

@@ -10,3 +10,4 @@
 //! None at present.  All modules are unconditionally compiled.
 
 pub mod binary;
+pub mod constants;

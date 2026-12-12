@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
       - name: Check all binding layers expose every public function
         run: python3 scripts/check_api_coverage.py
+      - name: Check every binding's constants match crates/grav/src/constants.rs
+        run: python3 scripts/check_constants.py
 
   # ── Rust formatting & linting ───────────────────────────────────────────────
 

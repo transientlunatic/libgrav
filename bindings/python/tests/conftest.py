@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-MSUN_KG = 1.989e30  # approximate solar mass in kg
+from libgrav.constants import MSUN as MSUN_KG
 
 
 def sol(m):

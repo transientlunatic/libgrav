@@ -47,7 +47,7 @@ mc = Binary.chirp_mass.(m1_array, m2_array)
 """
 module Binary
 
-export MSUN,
+export MSUN, MSUN_LEGACY,
        total_mass, mass_ratio, symmetric_mass_ratio, chirp_mass,
        masses_from_chirp_mass_q, masses_from_chirp_mass_eta,
        chi_eff, chi_p,
@@ -67,8 +67,11 @@ const _LIB = joinpath(_REPO_ROOT, "target", "release", "libgrav")
 
 # ── constants ─────────────────────────────────────────────────────────────────
 
-"Solar mass in kilograms."
-const MSUN::Float64 = 1.988_416e30
+"Solar mass in kilograms: IAU 2015 nominal GM☉ / CODATA G (= LAL_MSUN_SI)."
+const MSUN::Float64 = 1.9884098706980507e30
+
+"Solar mass used by libgrav before v0.2 (kg). Only for reproducing old results."
+const MSUN_LEGACY::Float64 = 1.988416e30
 
 # ── binary parameters ─────────────────────────────────────────────────────────
 
@@ -293,13 +296,14 @@ end # module Binary
 
 export Binary
 
-export MSUN,
+export MSUN, MSUN_LEGACY,
        total_mass, mass_ratio, symmetric_mass_ratio, chirp_mass,
        masses_from_chirp_mass_q, masses_from_chirp_mass_eta,
        chi_eff, chi_p,
        spin_components, orbital_angular_momentum, transform_precessing_spins
 
 const MSUN = Binary.MSUN
+const MSUN_LEGACY = Binary.MSUN_LEGACY
 const total_mass = Binary.total_mass
 const mass_ratio = Binary.mass_ratio
 const symmetric_mass_ratio = Binary.symmetric_mass_ratio

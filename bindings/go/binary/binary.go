@@ -21,8 +21,13 @@ package binary
 // #include "grav.h"
 import "C"
 
-// MSUN is the solar mass in kilograms.
+// MSUN is the solar mass in kilograms: IAU 2015 nominal GM_sun / CODATA G
+// (identical to LALSuite's LAL_MSUN_SI).
 const MSUN = C.GRAV_MSUN
+
+// MSUN_LEGACY is the solar mass libgrav used before v0.2, in kilograms.
+// Use it only to reproduce earlier results.
+const MSUN_LEGACY = C.GRAV_MSUN_LEGACY
 
 // TotalMass returns the total mass M = m1 + m2 in kilograms.
 func TotalMass(m1Kg, m2Kg float64) float64 {

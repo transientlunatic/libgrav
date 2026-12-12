@@ -77,3 +77,32 @@ def test_mismatched_lengths_raise(name, args):
     """The Rust layer must not truncate to the shortest array or panic."""
     with pytest.raises(ValueError, match="same length"):
         getattr(_libgrav, name)(*args)
+
+
+# ── constants ─────────────────────────────────────────────────────────────────
+
+
+def test_msun_matches_astropy_iau2015():
+    const = pytest.importorskip("astropy.constants")
+    # astropy computes GM_sun / G at import time, so it can differ by 1 ulp.
+    assert math.isclose(libgrav.MSUN, const.M_sun.to_value("kg"), rel_tol=1e-15)
+
+
+def test_msun_matches_lalsuite():
+    lal = pytest.importorskip("lal")
+    assert libgrav.MSUN == lal.MSUN_SI
+    assert libgrav.constants.MTSUN == lal.MTSUN_SI
+    assert libgrav.constants.G == lal.G_SI
+    assert libgrav.constants.GM_SUN == lal.GMSUN_SI
+
+
+def test_msun_is_nominal_gm_over_g():
+    from libgrav import constants as c
+
+    assert math.isclose(c.G * c.MSUN, c.GM_SUN, rel_tol=1e-15)
+    assert math.isclose(c.GM_SUN / c.C**3, c.MTSUN, rel_tol=1e-15)
+
+
+def test_legacy_msun_available():
+    assert libgrav.MSUN_LEGACY == 1.988416e30
+    assert 3.0e-6 < libgrav.MSUN_LEGACY / libgrav.MSUN - 1.0 < 3.2e-6

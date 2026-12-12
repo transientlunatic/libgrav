@@ -13,6 +13,7 @@ libgrav
    :caption: Theory
 
    theory/binary_parameters
+   theory/constants
 
 .. toctree::
    :maxdepth: 2

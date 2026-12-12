@@ -33,7 +33,7 @@ end
 % accessed as binary.chirp_mass(m1, m2), mirroring libgrav.binary in Python
 % and Grav.Binary in Julia.
 
-MSUN = 1.988416e30;
+MSUN = 1.9884098706980507e30;  % IAU 2015 nominal GM_sun / CODATA G (= GRAV_MSUN)
 
 binary.MSUN = MSUN;
 binary.total_mass           = @(m1,m2) calllib('grav','grav_total_mass',m1,m2);

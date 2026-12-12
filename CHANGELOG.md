@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Changed
+- **One solar mass everywhere.** New `grav::constants` module (`C`, `G`,
+  `GM_SUN`, `MSUN`, `MTSUN`, `MSUN_LEGACY`) is the single source of truth.
+  `MSUN` is now the IAU 2015 Resolution B3 nominal GM☉ divided by the
+  CODATA 2018 G, 1.9884098706980507e30 kg: bit-for-bit LALSuite's
+  `LAL_MSUN_SI`, and astropy's `M_sun` to one ulp.  It replaces
+  1.988416e30 kg in the CLI, the C header, C++/Fortran/Go, Julia, R, WASM,
+  the docs and examples (3.1×10⁻⁶ relative change).  `transform_precessing_spins`
+  already used the LAL value; now everything does.
+- The old value stays available as `MSUN_LEGACY` in every binding
+  (`GRAV_MSUN_LEGACY` in C), and the CLI takes `--legacy-msun`.
+- Python exposes `libgrav.MSUN`, `libgrav.MSUN_LEGACY` and `libgrav.constants`,
+  read from the compiled Rust core.
+- CI runs `scripts/check_constants.py`, which fails if any binding's literal
+  copy of a constant differs from `crates/grav/src/constants.rs`.
+- New docs page `docs/theory/constants.md` explains the choice.
+
 ### Fixed
 - **`chi_p` secondary-spin weight.** It was q(3+4q)/(4(1+q)) and is now
   Hannam et al. (2014)'s B2 m2²/(B1 m1²) = q(4q+3)/(4+3q).  The old weight was

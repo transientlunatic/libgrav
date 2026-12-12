@@ -18,8 +18,10 @@ module grav_binary
     use iso_c_binding, only: c_double
     implicit none
 
-    !> Solar mass in kilograms.
-    real(c_double), parameter :: grav_binary_MSUN = 1.988416e30_c_double
+    !> Solar mass in kilograms: IAU 2015 nominal GM_sun / CODATA G (= LAL_MSUN_SI).
+    real(c_double), parameter :: grav_binary_MSUN = 1.9884098706980507e30_c_double
+    !> Solar mass used by libgrav before v0.2 (kg).  Only for reproducing old results.
+    real(c_double), parameter :: grav_binary_MSUN_LEGACY = 1.988416e30_c_double
 
     ! ── C interface declarations ─────────────────────────────────────────────
 
