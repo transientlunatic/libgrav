@@ -18,6 +18,7 @@
 
 export {
   MSUN,
+  MSUN_LEGACY,
   total_mass,
   total_mass_scalar,
   mass_ratio,

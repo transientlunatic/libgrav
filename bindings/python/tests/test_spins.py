@@ -324,6 +324,5 @@ class TestOrbitalAngularMomentum:
         L_plain = libgrav.orbital_angular_momentum(
             m1=_sol(30), m2=_sol(20), f_ref=np.array([20.0])
         )
-        # Astropy's IAU 2015 Msun (1.9884e30 kg) differs from the approximate
-        # 1.989e30 kg used for _sol(), so allow 0.1% tolerance here.
-        assert math.isclose(L[0], L_plain[0], rel_tol=1e-3)
+        # _sol() uses libgrav.MSUN, which is astropy's IAU 2015 M_sun.
+        assert math.isclose(L[0], L_plain[0], rel_tol=1e-12)

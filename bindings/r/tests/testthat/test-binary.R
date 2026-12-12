@@ -133,3 +133,9 @@ test_that("binary$chi_p non-spinning", {
 test_that("binary$MSUN constant", {
   expect_equal(binary$MSUN, MSUN)
 })
+
+test_that("MSUN is IAU 2015 nominal GM_sun / CODATA G; legacy value kept", {
+  expect_equal(MSUN * 6.67430e-11, 1.3271244e20, tolerance = 1e-15)
+  expect_equal(MSUN_LEGACY, 1.988416e30)
+  expect_equal(binary$MSUN_LEGACY, MSUN_LEGACY)
+})

@@ -17,14 +17,15 @@ namespace for convenience.  They accept:
 Scalar inputs are broadcast to 1-D arrays.  All functions return
 ``numpy.ndarray`` (Rust backend) or ``jax.Array`` (JAX backend).
 
-Mass functions return values in **kilograms**; use ``astropy.constants`` or
-``pint`` to convert to solar masses.
+Mass functions return values in **kilograms**.  ``libgrav.MSUN`` is the
+solar mass in kg (IAU 2015 nominal GM_sun / CODATA G, identical to LALSuite
+and astropy); see :mod:`libgrav.constants`.
 
 Examples
 --------
 >>> import numpy as np
 >>> import libgrav.binary
->>> libgrav.binary.chirp_mass(30 * 1.989e30, 30 * 1.989e30)   # plain SI
+>>> libgrav.binary.chirp_mass(30 * libgrav.MSUN, 30 * libgrav.MSUN)   # plain SI
 array([...])
 
 >>> from astropy import units as u
@@ -32,7 +33,7 @@ array([...])
 array([...])
 
 >>> from libgrav import chirp_mass          # top-level shortcut still works
->>> chirp_mass(30 * 1.989e30, 30 * 1.989e30)
+>>> chirp_mass(30 * libgrav.MSUN, 30 * libgrav.MSUN)
 array([...])
 """
 
@@ -41,6 +42,8 @@ from __future__ import annotations
 # ── submodule ─────────────────────────────────────────────────────────────────
 
 from libgrav import binary  # noqa: F401 — expose as libgrav.binary
+from libgrav import constants  # noqa: F401
+from libgrav.constants import MSUN, MSUN_LEGACY  # noqa: F401
 
 # ── top-level re-exports (backward-compatible shortcuts) ─────────────────────
 
@@ -60,6 +63,9 @@ from libgrav.binary import (  # noqa: F401
 
 __all__ = [
     "binary",
+    "constants",
+    "MSUN",
+    "MSUN_LEGACY",
     "total_mass",
     "mass_ratio",
     "symmetric_mass_ratio",

@@ -9,9 +9,13 @@
 # All masses are in kilograms; use MSUN to convert from solar masses.
 # All angles are in radians; spin magnitudes are dimensionless (0–1).
 
-#' Solar mass in kilograms.
+#' Solar mass in kilograms: IAU 2015 nominal GM_sun / CODATA G (= LAL_MSUN_SI).
 #' @export
-MSUN <- 1.988416e30
+MSUN <- 1.9884098706980507e30
+
+#' Solar mass used by libgrav before v0.2 (kg). Only for reproducing old results.
+#' @export
+MSUN_LEGACY <- 1.988416e30
 
 # ── internal scalar wrappers calling the C ABI ────────────────────────────────
 
@@ -225,6 +229,7 @@ chi_p <- Vectorize(.chi_p_scalar)
 binary <- new.env(parent = emptyenv())
 
 binary$MSUN                     <- MSUN
+binary$MSUN_LEGACY              <- MSUN_LEGACY
 binary$total_mass               <- total_mass
 binary$mass_ratio               <- mass_ratio
 binary$symmetric_mass_ratio     <- symmetric_mass_ratio

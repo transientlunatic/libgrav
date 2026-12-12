@@ -14,6 +14,7 @@
 //!   axis, $\theta_i \in [0, \pi]$.
 //! - Angles are in radians.
 
+use crate::constants::{G, MSUN, MTSUN};
 use uom::si::f64::*;
 use uom::si::mass::kilogram;
 
@@ -28,7 +29,7 @@ use uom::si::mass::kilogram;
 /// use uom::si::mass::kilogram;
 /// use grav::binary::total_mass;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(20.0 * MSUN);
 /// let m = total_mass(m1, m2);
@@ -49,7 +50,7 @@ pub fn total_mass(m1: Mass, m2: Mass) -> Mass {
 /// use uom::si::mass::kilogram;
 /// use grav::binary::mass_ratio;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(15.0 * MSUN);
 /// let q = mass_ratio(m1, m2);
@@ -73,7 +74,7 @@ pub fn mass_ratio(m1: Mass, m2: Mass) -> f64 {
 /// use uom::si::mass::kilogram;
 /// use grav::binary::symmetric_mass_ratio;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let eta = symmetric_mass_ratio(m1, m2);
@@ -101,7 +102,7 @@ pub fn symmetric_mass_ratio(m1: Mass, m2: Mass) -> f64 {
 /// use uom::si::mass::kilogram;
 /// use grav::binary::chirp_mass;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let mc = chirp_mass(m1, m2);
@@ -137,7 +138,7 @@ pub fn chirp_mass(m1: Mass, m2: Mass) -> Mass {
 /// use uom::si::mass::kilogram;
 /// use grav::binary::{chirp_mass, mass_ratio, masses_from_chirp_mass_q};
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1_in = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2_in = Mass::new::<kilogram>(20.0 * MSUN);
 /// let mc = chirp_mass(m1_in, m2_in);
@@ -180,7 +181,7 @@ pub fn masses_from_chirp_mass_q(mc: Mass, q: f64) -> (Mass, Mass) {
 /// use uom::si::mass::kilogram;
 /// use grav::binary::{chirp_mass, symmetric_mass_ratio, masses_from_chirp_mass_eta};
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1_in = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2_in = Mass::new::<kilogram>(20.0 * MSUN);
 /// let mc  = chirp_mass(m1_in, m2_in);
@@ -225,7 +226,7 @@ pub fn masses_from_chirp_mass_eta(mc: Mass, eta: f64) -> (Mass, Mass) {
 /// use grav::binary::chi_eff;
 /// use std::f64::consts::PI;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(30.0 * MSUN);
 /// // Both spins aligned, magnitude 0.5 -> chi_eff = 0.5
@@ -246,9 +247,12 @@ pub fn chi_eff(m1: Mass, m2: Mass, a1: f64, a2: f64, tilt1: f64, tilt2: f64) -> 
 // ── Effective precession spin ────────────────────────────────────────────────
 
 /// Effective precession spin parameter
-/// $\chi_p = \max\!\bigl(a_1 \sin\theta_1,\; \tfrac{3+4q}{4(1+q)} q \, a_2 \sin\theta_2\bigr)$
+/// $\chi_p = \max\!\bigl(a_1 \sin\theta_1,\; \tfrac{4q+3}{4+3q} q \, a_2 \sin\theta_2\bigr)$
 ///
-/// as defined in [Hannam et al. (2014)](https://doi.org/10.1103/PhysRevLett.113.151101).
+/// as defined in [Hannam et al. (2014)](https://doi.org/10.1103/PhysRevLett.113.151101),
+/// where the secondary weight is $B_2 m_2^2 / (B_1 m_1^2)$ with
+/// $B_1 = 2 + 3q/2$ and $B_2 = 2 + 3/(2q)$.  At $q = 1$ the weight is 1, so
+/// $\chi_p$ is symmetric under exchange of the two (then identical) bodies.
 /// $\chi_p \in [0, 1]$.
 ///
 /// # Arguments
@@ -266,7 +270,7 @@ pub fn chi_eff(m1: Mass, m2: Mass, a1: f64, a2: f64, tilt1: f64, tilt2: f64) -> 
 /// use grav::binary::chi_p;
 /// use std::f64::consts::FRAC_PI_2;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(30.0 * MSUN);
 /// // Primary spin fully in-plane, secondary aligned -> chi_p = a1 sin(pi/2) = 1.0
@@ -282,7 +286,7 @@ pub fn chi_p(m1: Mass, m2: Mass, a1: f64, a2: f64, tilt1: f64, tilt2: f64) -> f6
     );
     let q = mass_ratio(m1, m2); // m2/m1 <= 1
     let term1 = a1 * tilt1.sin();
-    let term2 = (3.0 + 4.0 * q) / (4.0 * (1.0 + q)) * q * a2 * tilt2.sin();
+    let term2 = (4.0 * q + 3.0) / (4.0 + 3.0 * q) * q * a2 * tilt2.sin();
     term1.max(term2)
 }
 
@@ -349,9 +353,6 @@ pub fn spin_components(
 
 // ── Orbital angular momentum ─────────────────────────────────────────────────
 
-/// Gravitational constant in SI units (CODATA 2014, consistent with LALSuite).
-const G_SI: f64 = 6.674_30e-11; // m³ kg⁻¹ s⁻²
-
 /// Newtonian orbital angular momentum magnitude at a reference frequency.
 ///
 /// Computes the leading-order (Newtonian) orbital angular momentum
@@ -378,7 +379,7 @@ const G_SI: f64 = 6.674_30e-11; // m³ kg⁻¹ s⁻²
 /// use uom::si::mass::kilogram;
 /// use grav::binary::orbital_angular_momentum;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(20.0 * MSUN);
 /// let l = orbital_angular_momentum(m1, m2, 20.0);
@@ -389,19 +390,10 @@ pub fn orbital_angular_momentum(m1: Mass, m2: Mass, f_ref: f64) -> f64 {
     let m2_kg = m2.get::<kilogram>();
     let m_kg = m1_kg + m2_kg;
     let mu_kg = m1_kg * m2_kg / m_kg;
-    mu_kg * (G_SI * m_kg).powf(2.0 / 3.0) / (std::f64::consts::PI * f_ref).powf(1.0 / 3.0)
+    mu_kg * (G * m_kg).powf(2.0 / 3.0) / (std::f64::consts::PI * f_ref).powf(1.0 / 3.0)
 }
 
 // ── Precessing spin frame transform ──────────────────────────────────────────
-
-/// Solar mass in kilograms, matching LALSuite's `LAL_MSUN_SI` to machine
-/// precision.  [`transform_precessing_spins`] must reproduce LALSimulation's
-/// internal PN velocity parameter exactly, so it uses this rather than the
-/// coarser `1.988_416e30` used in this module's other doctests/tests.
-const LAL_MSUN_SI: f64 = 1.988_409_870_698_050_731_911_960_804_878_414_216e30;
-
-/// Solar mass in seconds (`G M_sun / c^3`), matching LALSuite's `LAL_MTSUN_SI`.
-const LAL_MTSUN_SI: f64 = 4.925_490_947_641_266_978_197_229_498_498_379_006e-6;
 
 /// Transform bilby / LALInference precessing-spin parameters into the
 /// Cartesian spin components and inclination LALSimulation waveform
@@ -440,7 +432,7 @@ const LAL_MTSUN_SI: f64 = 4.925_490_947_641_266_978_197_229_498_498_379_006e-6;
 /// use uom::si::mass::kilogram;
 /// use grav::binary::transform_precessing_spins;
 ///
-/// const MSUN: f64 = 1.988_416e30;
+/// use grav::constants::MSUN;
 /// let m1 = Mass::new::<kilogram>(30.0 * MSUN);
 /// let m2 = Mass::new::<kilogram>(20.0 * MSUN);
 ///
@@ -468,11 +460,11 @@ pub fn transform_precessing_spins(
 ) -> (f64, f64, f64, f64, f64, f64, f64) {
     debug_assert!(f_ref != 0.0, "f_ref must be nonzero");
 
-    let m1_msun = m1.get::<kilogram>() / LAL_MSUN_SI;
-    let m2_msun = m2.get::<kilogram>() / LAL_MSUN_SI;
+    let m1_msun = m1.get::<kilogram>() / MSUN;
+    let m2_msun = m2.get::<kilogram>() / MSUN;
     let m_total = m1_msun + m2_msun;
     let eta = symmetric_mass_ratio(m1, m2);
-    let v0 = (m_total * LAL_MTSUN_SI * std::f64::consts::PI * f_ref).cbrt();
+    let v0 = (m_total * MTSUN * std::f64::consts::PI * f_ref).cbrt();
 
     // |L_N|, with its 1PN point-particle correction only (no spin-orbit term).
     let l_2pn = 1.5 + eta / 6.0;
@@ -573,11 +565,8 @@ mod tests {
     use super::*;
     use proptest::prelude::*;
 
-    /// Approximate solar mass in kilograms (IAU 2015 nominal).
-    const MSUN_KG: f64 = 1.988_416e30;
-
     fn solar(m: f64) -> Mass {
-        Mass::new::<kilogram>(m * MSUN_KG)
+        Mass::new::<kilogram>(m * MSUN)
     }
 
     // ── total_mass ────────────────────────────────────────────────────────────
@@ -585,13 +574,13 @@ mod tests {
     #[test]
     fn total_mass_basic() {
         let m = total_mass(solar(30.0), solar(20.0));
-        assert!((m.get::<kilogram>() / MSUN_KG - 50.0).abs() < 1e-10);
+        assert!((m.get::<kilogram>() / MSUN - 50.0).abs() < 1e-10);
     }
 
     #[test]
     fn total_mass_equal() {
         let m = total_mass(solar(15.0), solar(15.0));
-        assert!((m.get::<kilogram>() / MSUN_KG - 30.0).abs() < 1e-10);
+        assert!((m.get::<kilogram>() / MSUN - 30.0).abs() < 1e-10);
     }
 
     // ── mass_ratio ────────────────────────────────────────────────────────────
@@ -633,7 +622,7 @@ mod tests {
         let mc = chirp_mass(solar(m), solar(m));
         // Mc = M * eta^(3/5) = 2m * (1/4)^(3/5)
         let expected_msun = 2.0 * m * 0.25_f64.powf(3.0 / 5.0);
-        let mc_msun = mc.get::<kilogram>() / MSUN_KG;
+        let mc_msun = mc.get::<kilogram>() / MSUN;
         // Use relative tolerance: floating-point errors scale with the magnitude
         assert!(
             (mc_msun - expected_msun).abs() / expected_msun < 1e-10,
@@ -694,6 +683,20 @@ mod tests {
             0.0,
         );
         assert!((x - 1.0).abs() < 1e-10);
+    }
+
+    #[test]
+    fn chi_p_in_plane_secondary_equal_mass() {
+        // At q = 1 the secondary weight (4q+3)/(4+3q) q is exactly 1.
+        let x = chi_p(
+            solar(30.0),
+            solar(30.0),
+            0.0,
+            0.7,
+            0.0,
+            std::f64::consts::FRAC_PI_2,
+        );
+        assert!((x - 0.7).abs() < 1e-14, "chi_p={x}");
     }
 
     #[test]
@@ -821,12 +824,12 @@ mod tests {
     #[test]
     fn oam_newtonian_formula() {
         // |L_N| = μ (G M)^{2/3} / (π f)^{1/3}
-        let m1 = 30.0 * MSUN_KG;
-        let m2 = 20.0 * MSUN_KG;
+        let m1 = 30.0 * MSUN;
+        let m2 = 20.0 * MSUN;
         let f = 20.0_f64;
         let m = m1 + m2;
         let mu = m1 * m2 / m;
-        let expected = mu * (G_SI * m).powf(2.0 / 3.0) / (std::f64::consts::PI * f).powf(1.0 / 3.0);
+        let expected = mu * (G * m).powf(2.0 / 3.0) / (std::f64::consts::PI * f).powf(1.0 / 3.0);
         let got = orbital_angular_momentum(solar(30.0), solar(20.0), f);
         assert!(
             (got / expected - 1.0).abs() < 1e-10,
@@ -859,13 +862,10 @@ mod tests {
     // agree with this Rust port to within 1e-9 (bit-for-bit, in practice) —
     // confirming the port is numerically faithful to upstream LALSuite.
 
-    /// Solar mass in kilograms, matching LALSuite's `LAL_MSUN_SI` exactly —
-    /// needed here (unlike `solar()`) because these reference values were
-    /// generated with that precise constant.
-    const LAL_MSUN_KG: f64 = 1.988_409_870_698_050_731_911_960_804_878_414_216e30;
-
+    /// `crate::constants::MSUN` equals `LAL_MSUN_SI`, so `solar()` is
+    /// already exact for these LALSimulation reference values.
     fn lal_solar(m: f64) -> Mass {
-        Mass::new::<kilogram>(m * LAL_MSUN_KG)
+        solar(m)
     }
 
     #[test]
@@ -1073,10 +1073,10 @@ mod tests {
             let mc = chirp_mass(solar(m1), solar(m2));
             let q  = mass_ratio(solar(m1), solar(m2));
             let (r1, r2) = masses_from_chirp_mass_q(mc, q);
-            prop_assert!((r1.get::<kilogram>() / (m1 * MSUN_KG) - 1.0).abs() < 1e-9,
-                "m1 roundtrip failed: got {} expected {}", r1.get::<kilogram>() / MSUN_KG, m1);
-            prop_assert!((r2.get::<kilogram>() / (m2 * MSUN_KG) - 1.0).abs() < 1e-9,
-                "m2 roundtrip failed: got {} expected {}", r2.get::<kilogram>() / MSUN_KG, m2);
+            prop_assert!((r1.get::<kilogram>() / (m1 * MSUN) - 1.0).abs() < 1e-9,
+                "m1 roundtrip failed: got {} expected {}", r1.get::<kilogram>() / MSUN, m1);
+            prop_assert!((r2.get::<kilogram>() / (m2 * MSUN) - 1.0).abs() < 1e-9,
+                "m2 roundtrip failed: got {} expected {}", r2.get::<kilogram>() / MSUN, m2);
         }
 
         #[test]
@@ -1144,10 +1144,10 @@ mod tests {
             let mc  = chirp_mass(solar(m1), solar(m2));
             let eta = symmetric_mass_ratio(solar(m1), solar(m2));
             let (r1, r2) = masses_from_chirp_mass_eta(mc, eta);
-            prop_assert!((r1.get::<kilogram>() / (m1 * MSUN_KG) - 1.0).abs() < 1e-9,
-                "m1 roundtrip failed: got {} expected {}", r1.get::<kilogram>() / MSUN_KG, m1);
-            prop_assert!((r2.get::<kilogram>() / (m2 * MSUN_KG) - 1.0).abs() < 1e-9,
-                "m2 roundtrip failed: got {} expected {}", r2.get::<kilogram>() / MSUN_KG, m2);
+            prop_assert!((r1.get::<kilogram>() / (m1 * MSUN) - 1.0).abs() < 1e-9,
+                "m1 roundtrip failed: got {} expected {}", r1.get::<kilogram>() / MSUN, m1);
+            prop_assert!((r2.get::<kilogram>() / (m2 * MSUN) - 1.0).abs() < 1e-9,
+                "m2 roundtrip failed: got {} expected {}", r2.get::<kilogram>() / MSUN, m2);
         }
 
         #[test]

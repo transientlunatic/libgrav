@@ -93,7 +93,7 @@ import numpy as np
 import libgrav
 import libgrav.binary   # domain-organised submodule
 
-MSUN = 1.988_416e30  # kg
+MSUN = libgrav.MSUN  # kg
 
 m1 = np.full(1000, 30.0 * MSUN)
 m2 = np.full(1000, 30.0 * MSUN)
@@ -139,7 +139,7 @@ import jax
 import jax.numpy as jnp
 import libgrav
 
-MSUN = 1.988_416e30
+MSUN = libgrav.MSUN
 
 @jax.jit
 def log_chirp_mass(m1, m2):
@@ -250,7 +250,7 @@ Pkg.develop(path="bindings/julia")
 ```julia
 using Grav
 
-const MSUN = Grav.MSUN   # 1.988_416e30 kg
+const MSUN = Grav.MSUN   # 1.98840987e30 kg
 
 # Recommended: use the Binary submodule
 mc = Grav.Binary.chirp_mass(30.0 * MSUN, 30.0 * MSUN)   # ≈ 26.1 M☉ in kg
@@ -502,7 +502,7 @@ then wrap functions in a struct for domain-organised access.
 ```matlab
 loadlibrary('libgrav', 'bindings/julia/include/grav.h', 'alias', 'grav');
 
-MSUN = 1.988416e30;
+MSUN = 1.9884098706980507e30;  % = GRAV_MSUN
 
 % Domain-organised binary struct (recommended)
 binary.MSUN      = MSUN;

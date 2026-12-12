@@ -1,6 +1,7 @@
 useDynLib(libgrav, .registration = TRUE)
 export(
   MSUN,
+  MSUN_LEGACY,
   binary,
   total_mass,
   mass_ratio,

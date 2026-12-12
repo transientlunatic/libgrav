@@ -32,8 +32,11 @@ namespace grav {
  */
 namespace binary {
 
-/** Solar mass in kilograms. */
+/** Solar mass in kilograms: IAU 2015 nominal GM_sun / CODATA G (= LAL_MSUN_SI). */
 constexpr double MSUN = GRAV_MSUN;
+
+/** Solar mass used by libgrav before v0.2 (kg).  Only for reproducing old results. */
+constexpr double MSUN_LEGACY = GRAV_MSUN_LEGACY;
 
 /** Total mass M = m1 + m2 (kg). */
 inline double total_mass(double m1_kg, double m2_kg) {

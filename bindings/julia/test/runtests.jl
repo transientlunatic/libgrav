@@ -5,6 +5,13 @@ const MSUN = Grav.MSUN
 
 @testset "Grav.jl" begin
 
+    @testset "constants" begin
+        # IAU 2015 nominal GM_sun / CODATA 2018 G (= LAL_MSUN_SI)
+        @test Grav.MSUN * 6.67430e-11 ≈ 1.3271244e20  rtol=1e-15
+        @test Grav.MSUN_LEGACY == 1.988416e30
+        @test Grav.Binary.MSUN_LEGACY == Grav.MSUN_LEGACY
+    end
+
     @testset "total_mass" begin
         @test total_mass(30.0 * MSUN, 30.0 * MSUN) ≈ 60.0 * MSUN  rtol=1e-10
         @test total_mass(10.0 * MSUN,  5.0 * MSUN) ≈ 15.0 * MSUN  rtol=1e-10
