@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Lean proofs of the mass block (`lean/`)
+- New Lean 4 + Mathlib project `LibgravSpec` with a real-valued specification
+  of `total_mass`, `mass_ratio`, `symmetric_mass_ratio`, `chirp_mass`,
+  `masses_from_chirp_mass_q` and `masses_from_chirp_mass_eta`.
+- Proved: `𝓜 = M η^{3/5}`, both round trips for the `q` and `η` inverses,
+  the physical ranges (`η ≤ 1/4` with equality iff equal mass, `𝓜 < M`),
+  exchange symmetry, unit homogeneity, and the Jacobian
+  `|∂(m1,m2)/∂(𝓜,q)| = m1²/𝓜` together with the prior change of variables.
+- New `Lean` CI workflow builds the proofs and fails on `sorry`.
+
 ### Release pipeline fixes (found by the `v0.1.0-rc.1` dry run)
 - macOS x86_64 C library and CLI are cross-compiled from `macos-latest`; the
   `macos-13` runner image no longer exists, so those jobs queued forever.
