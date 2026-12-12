@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Physical-consistency tests
+- New `crates/grav/tests/physics.rs`: mass-scaling homogeneity (dimensional
+  analysis in G = c = 1), an independent geometric-units check of
+  `orbital_angular_momentum`, label-exchange symmetry, equal-mass and
+  test-mass limits, Kerr bounds, rotation invariants and 2π-periodicity of
+  `transform_precessing_spins`, the (Mc, q) → (m1, m2) Jacobian m1²/Mc, and
+  agreement between the two inverse mass transforms.
+- Two `#[ignore]`d tests document the known `chi_p` bug (secondary-spin
+  weight should be q(4q+3)/(4+3q), per Hannam et al. 2014); they fail with
+  χ_p = 7/8 at q = 1 until the coefficient is fixed.
+
 ### Release pipeline fixes (found by the `v0.1.0-rc.1` dry run)
 - macOS x86_64 C library and CLI are cross-compiled from `macos-latest`; the
   `macos-13` runner image no longer exists, so those jobs queued forever.
