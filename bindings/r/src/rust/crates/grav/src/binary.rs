@@ -565,7 +565,6 @@ mod tests {
     use super::*;
     use proptest::prelude::*;
 
-
     fn solar(m: f64) -> Mass {
         Mass::new::<kilogram>(m * MSUN)
     }
